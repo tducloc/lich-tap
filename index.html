@@ -80,11 +80,12 @@ textarea{width:100%;margin:6px 0 8px;padding:10px;font:16px/1.4 inherit;font-siz
 <details id="dtable"><summary>Mức tạ cả 24 tuần</summary><table><thead><tr><th>Tuần</th><th>Squat</th><th>Bench</th><th>Deadlift</th><th>Pull-up</th></tr></thead><tbody id="tb"></tbody></table></details>
 <details><summary>Quy tắc tăng tạ</summary><ul>
 <li>Chỉ tăng 2.5kg khi đủ rep ở các set bắt buộc, form tốt và còn dư ít nhất 1 rep. Set viền nét đứt không bắt buộc.</li>
-<li>Squat và deadlift đạt thì tuần sau tăng. Bench và pull-up cần đạt 2 tuần ở cùng mức tạ, hoặc tăng luôn nếu còn dư từ 3 rep.</li>
+<li>Squat và deadlift đạt thì tuần sau tăng. Bench cần đạt 2 tuần, pull-up 2-3 tuần ở cùng mức tạ, hoặc tăng luôn nếu còn dư từ 3 rep.</li>
 <li>Hụt rep thì giữ tạ. Hụt 2 tuần liên tiếp thì giảm 5-10%.</li>
 <li>Bài phụ: tăng rep trước, đủ rep cao nhất ở mọi set rồi mới tăng một nấc tạ.</li>
 <li>Squat và bench luôn dùng safety pin hoặc có người đỡ. Đau nhói thì dừng bài đó.</li>
-<li>Bận thì giữ 4 buổi: thứ 3, 4, 5 và 6.</li></ul></details>
+<li>Mệt thì bớt bài phụ trước, sau đó mới bỏ chủ nhật. Cố giữ thứ 7 vì đó là buổi bench thứ hai.</li>
+<li>Tuần nào chỉ tập được 4 buổi thì giữ thứ 3, 4, 5 và 6.</li></ul></details>
 <details><summary>Khởi động bài chính</summary><ul>
 <li>Squat, bench: thanh không × 10, 40kg × 5, 50kg × 3, 60kg × 1. Tạ chính từ 80kg thì thêm 70kg × 1.</li>
 <li>Deadlift: 60kg × 5, 75kg × 3, 85kg × 1. Tạ chính từ 110kg thì thêm 100kg × 1.</li>
@@ -101,8 +102,8 @@ const T={
 sq:[67.5,70,72.5,75,77.5,70,77.5,80,80,82.5,82.5,75,85,85,87.5,87.5,90,80,92.5,92.5,95,95,75,100],
 be:[67.5,67.5,70,70,72.5,65,72.5,75,75,77.5,77.5,70,80,80,82.5,82.5,85,75,87.5,87.5,90,92.5,70,95],
 dl:[92.5,95,97.5,100,102.5,92.5,105,107.5,110,112.5,112.5,100,115,115,117.5,117.5,120,107.5,125,127.5,130,132.5,105,140],
-pu:[2.5,2.5,5,5,7.5,0,7.5,10,10,12.5,12.5,5,15,15,17.5,17.5,20,7.5,15,15,17.5,17.5,0,17.5]};
-const NEED={sq:3,be:3,dl:2,pu:4},DAY={sq:0,be:1,pu:2,dl:3},PRE={sq:95,dl:132.5,pu:17.5},TEST={sq:24,dl:24,pu:17};
+pu:[2.5,2.5,5,5,5,0,7.5,7.5,7.5,10,10,2.5,12.5,12.5,15,15,15,5,17.5,17.5,17.5,17.5,0,20]};
+const NEED={sq:3,be:3,dl:2,pu:4},DAY={sq:0,be:1,pu:2,dl:3},PRE={sq:95,dl:132.5,pu:15},TEST={sq:24,dl:24,pu:24};
 const LIGHT=[6,12,18,23],light=w=>LIGHT.includes(w),r25=x=>Math.round(x/2.5)*2.5;
 const lat={id:'lat',n:'Lateral raise',sets:4,lo:12,hi:15,up:20,rest:75,tip:'Lên khoảng 20 rep rồi hãy tăng tạ.'};
 const curl={id:'curl',n:'Biceps curl',sets:2,lo:6,hi:8,rest:90},calf={id:'calf',n:'Calves raise',sets:2,lo:8,hi:10,rest:90};
@@ -110,9 +111,9 @@ const D=[
 {s:'T3',n:'Thứ 3',ex:[{id:'sq',n:'Back squat',main:1,sets:4,rest:180},{id:'lext',n:'Leg extension',sets:2,lo:6,hi:8,rest:120},calf,{id:'plank',n:'Plank',sets:3,opt:2,lo:30,hi:45,by:5,unit:'giây',nokg:1,rest:60}]},
 {s:'T4',n:'Thứ 4',ex:[{id:'be',n:'Bench press',main:1,sets:4,rest:180},{id:'inc',n:'Incline press 30°',sets:2,lo:6,hi:8,rest:120},lat,{id:'tri',n:'Triceps pushdown',sets:2,lo:8,hi:10,rest:90}]},
 {s:'T5',n:'Thứ 5',ex:[{id:'pu',n:'Weighted pull-up',main:1,sets:4,rest:180},{id:'tbl',n:'T-bar row tựa ngực, nhẹ',sets:2,lo:6,hi:8,rest:120,tip:'Dư 3 rep để giữ sức cho deadlift ngày mai.'},curl,{id:'face',n:'Face pull',sets:2,lo:10,hi:12,up:15,rest:60,tip:'Lên khoảng 15 rep rồi hãy tăng tạ.'}]},
-{s:'T6',n:'Thứ 6',ex:[{id:'dl',n:'Deadlift',main:1,sets:3,rest:180},{id:'psq',n:'Pause squat, dừng 2 giây',from:'sq',sets:3,lo:3,hi:5,rest:120,tip:'Bằng squat thứ 3 trừ 10kg.'},{id:'lcurl',n:'Leg curl',sets:2,lo:6,hi:8,rest:120},{...calf,tip:'Mệt thì bỏ bài này.'}]},
-{s:'T7',n:'Thứ 7',ex:[{id:'pbe',n:'Pause bench, dừng 1 giây',from:'be',sets:3,lo:5,hi:5,rest:150,tip:'Bằng bench thứ 4 trừ 10%.'},{id:'dip',n:'Weighted dips',sets:3,lo:5,hi:8,rest:150,plus:1,def:5},lat,{id:'ab',n:'Ab wheel',sets:3,opt:2,lo:6,hi:10,nokg:1,rest:60}]},
-{s:'CN',n:'Chủ nhật',ex:[{id:'bw',n:'Pull-up không tạ',sets:5,opt:4,lo:3,hi:4,nokg:1,total:1,rest:120},{id:'tbh',n:'T-bar row nặng',sets:3,lo:5,hi:7,rest:120},curl]}];
+{s:'T6',n:'Thứ 6',ex:[{id:'dl',n:'Deadlift',main:1,sets:3,rest:180},{id:'psq',n:'Pause squat, dừng 2 giây',from:'sq',sets:3,lo:3,hi:5,rest:120,at:w=>w<19?{pct:.85,tip:'Bằng 85% squat thứ 3.'}:{pct:.8,tip:'Bằng 80% squat thứ 3.'}},{id:'lcurl',n:'Leg curl',sets:2,lo:6,hi:8,rest:120},{...calf,tip:'Mệt thì bỏ bài này.'}]},
+{s:'T7',n:'Thứ 7',ex:[{id:'pbe',n:'Pause bench, dừng 1 giây',from:'be',sets:3,lo:5,hi:5,rest:150,at:w=>w<19?{pct:.9,tip:'Bằng 90% bench thứ 4.'}:{pct:.85,lo:4,hi:4,tip:'Bằng 85% bench thứ 4.'}},{id:'dip',n:'Weighted dips',sets:3,lo:5,hi:8,rest:150,plus:1,def:5},lat,{id:'ab',n:'Ab wheel',sets:3,opt:2,lo:6,hi:10,nokg:1,rest:60}]},
+{s:'CN',n:'Chủ nhật',ex:[{id:'bw',n:'Pull-up không tạ',sets:5,opt:4,lo:3,hi:4,nokg:1,total:1,rest:120,at:w=>w<7?{}:{sets:4,opt:3,lo:5,hi:8,tip:'Mỗi set chừa 1-2 rep.'}},{id:'tbh',n:'T-bar row nặng',sets:3,lo:5,hi:7,rest:120},curl]}];
 
 const KEY='lt24',st={log:{},shift:0};
 const say=t=>$('stat').textContent=t;
@@ -136,25 +137,24 @@ function hist(l,w){const h=[];for(let i=w-1;i>0;i--){if(light(i))continue;const 
 const reached=()=>Math.max(today().w,...Object.keys(st.log).map(k=>+k.slice(1).split('d')[0]));
 function sug(l,w){
  const t=T[l][w-1],h=w>reached()+1?[]:hist(l,w),reps=l==='pu'||(w>=19&&w!==23)?3:5,isT=TEST[l]===w;
- if(isT&&(!h.length||h.some(x=>x.kg>=PRE[l]&&x.r===3&&x.g!=='miss')))return{kg:t,r:2,test:1,why:'Chỉ thử khi đã làm được '+show(l,PRE[l])+' × 3. Rep 1 rất chậm thì dừng.'};
+ if(isT&&(!h.length||h.some(x=>x.kg>=PRE[l]&&x.r===3&&x.g!=='miss')))return{kg:t,r:2,test:1,why:(l==='pu'?'Mục tiêu là tổng 100kg, nên tạ đeo bằng 100 trừ cân nặng hôm đó. Ví dụ nặng 82.5kg thì đeo 17.5kg. ':'')+'Chỉ thử khi đã làm được '+show(l,PRE[l])+' × 3. Rep 1 rất chậm thì dừng.'};
  if(!h.length)return{kg:t,r:reps,why:light(w)?'Tuần nhẹ, tập nửa số set.':'Theo lịch.'};
  const [a,b]=h,out=(kg,why)=>({kg,r:reps,why});
  if(light(w))return out(Math.min(t,l==='pu'?a.kg:r25(a.kg*.9)),'Tuần nhẹ, tập nửa số set.');
  if(a.g==='miss')return b&&b.g==='miss'&&b.kg===a.kg?out(l==='pu'?Math.max(0,a.kg-2.5):r25(a.kg*.925),'Hụt rep 2 tuần liên tiếp nên giảm tạ.'):out(a.kg,'Lần trước hụt rep nên giữ tạ.');
  if(a.g==='hard')return out(a.kg,'Lần trước không còn dư rep nên giữ tạ.');
  if(a.g==='norir')return out(a.kg,'Lần trước chưa ghi còn dư mấy rep nên giữ tạ.');
- if(l==='pu'&&w>=17)return out(Math.min(t,a.kg+2.5),'Theo lịch.');
- const fast=l==='sq'||l==='dl'||w>=19;
+ const twice=b&&b.g==='pass'&&b.kg===a.kg,fast=l==='sq'||l==='dl'||w>=19||(l==='pu'&&twice&&a.rir<3);
  if(fast){const k=Math.min(a.kg+(w===19?5:2.5),Math.max(t,a.kg));return out(k,k>a.kg?'Lần trước đạt nên tăng tạ.':'Lần trước đạt, lịch giữ mức này thêm 1 tuần.')}
- if(a.rir>=3||(b&&b.g==='pass'&&b.kg===a.kg))return out(a.kg+2.5,'Đã đạt nên tăng tạ.');
+ if(a.rir>=3||twice)return out(a.kg+2.5,'Đã đạt nên tăng tạ.');
  return out(a.kg,'Cần đạt 2 tuần ở mức này rồi mới tăng.')}
 function show(l,k){return l==='pu'?(k?'+'+k+'kg':'không tạ'):k+'kg'}
 
 function info(x){
- const e=ent(w,d,x.id),o={...x,e};
- o.n0=light(w)?Math.ceil(x.sets/2):x.sets;o.must=light(w)?o.n0:x.opt||x.sets;
+ const e=ent(w,d,x.id),o={...x,...x.at?.(w),e};
+ o.n0=light(w)?Math.ceil(o.sets/2):o.sets;o.must=light(w)?o.n0:o.opt||o.sets;
  if(x.main){const s=sug(x.id,w);o.s=s;o.lo=o.hi=s.r;o.kg=e?.kg??s.kg;if(s.test){o.n0=o.must=1}else if(!light(w))o.must=NEED[x.id]}
- else if(x.from){const k=ent(w,DAY[x.from],x.from)?.kg??sug(x.from,w).kg;o.kg=e?.kg??(x.from==='sq'?k-10:r25(k*.9))}
+ else if(x.from){const k=ent(w,DAY[x.from],x.from)?.kg??sug(x.from,w).kg;o.kg=e?.kg??r25(k*o.pct)}
  else if(!x.nokg){o.last=lastOf(x.id);o.kg=e?.kg??o.last?.kg??x.def??null}
  else o.last=lastOf(x.id);
  return o}
@@ -181,7 +181,7 @@ function card(x){const o=info(x),e=o.e,S=e?.sets||[],u=o.unit||'rep',rng=o.lo===
  h+='<div class="sets">';for(let i=0;i<o.n0;i++){const v=S[i];h+=`<button data-set="${i}" data-id="${o.id}" class="${v!=null?'on':''} ${i>=o.must?'opt':''} ${sel===o.id+i?'sel':''}" aria-label="Set ${i+1}: ${v!=null?v+' '+u:'chưa tập'}">${v??o.hi}</button>`}h+='</div>';
  const si=sel?.startsWith(o.id)?+sel.slice(o.id.length):NaN;
  if(S[si]!=null)h+=`<div class="step"><button data-by="-1" data-id="${o.id}" aria-label="Bớt">−</button><span>Set ${si+1}: <b>${S[si]}</b> ${u}</span><button data-by="1" data-id="${o.id}" aria-label="Thêm">+</button><button data-by="x" data-id="${o.id}">Xóa</button></div>`;
- if(o.total&&S.some(q=>q!=null))h+=`<p class="tip">Tổng ${S.reduce((a,b)=>a+(b||0),0)} rep, mục tiêu tăng dần lên 25.</p>`;
+ if(o.total&&S.some(q=>q!=null))h+=`<p class="tip">Tổng ${S.reduce((a,b)=>a+(b||0),0)} rep, cố nhiều hơn tuần trước.</p>`;
  if(o.main&&!light(w)&&!o.s.test&&S.slice(0,o.must).filter(q=>q!=null).length===o.must){
   h+=`<div class="rir"><p>Sau set ${o.must} còn dư mấy rep?</p><div>${[0,1,2,3].map(r=>`<button data-rir="${r}" data-id="${o.id}" aria-pressed="${e.rir===r}">${r===3?'3+':r}</button>`).join('')}</div></div>`;
   if(e.rir!=null&&w<24){const s=sug(o.id,w+1);h+=`<p class="next"><b>Tuần sau: ${show(o.id,s.kg)}</b><br>${s.why.replace('Lần trước','Hôm nay')}</p>`}}
