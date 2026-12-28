@@ -104,14 +104,14 @@ dl:[92.5,95,97.5,100,102.5,92.5,105,107.5,110,112.5,112.5,100,115,115,117.5,117.
 pu:[2.5,2.5,5,5,7.5,0,7.5,10,10,12.5,12.5,5,15,15,17.5,17.5,20,7.5,15,15,17.5,17.5,0,17.5]};
 const NEED={sq:3,be:3,dl:2,pu:4},DAY={sq:0,be:1,pu:2,dl:3},PRE={sq:95,dl:132.5,pu:17.5},TEST={sq:24,dl:24,pu:17};
 const LIGHT=[6,12,18,23],light=w=>LIGHT.includes(w),r25=x=>Math.round(x/2.5)*2.5;
-const lat=n=>({id:'lat',n:'Lateral raise',sets:n,lo:12,hi:15,up:20,rest:75,tip:'Lên khoảng 20 rep rồi hãy tăng tạ.'});
+const lat={id:'lat',n:'Lateral raise',sets:4,lo:12,hi:15,up:20,rest:75,tip:'Lên khoảng 20 rep rồi hãy tăng tạ.'};
 const curl={id:'curl',n:'Biceps curl',sets:2,lo:6,hi:8,rest:90},calf={id:'calf',n:'Calves raise',sets:2,lo:8,hi:10,rest:90};
 const D=[
 {s:'T3',n:'Thứ 3',ex:[{id:'sq',n:'Back squat',main:1,sets:4,rest:180},{id:'lext',n:'Leg extension',sets:2,lo:6,hi:8,rest:120},calf,{id:'plank',n:'Plank',sets:3,opt:2,lo:30,hi:45,by:5,unit:'giây',nokg:1,rest:60}]},
-{s:'T4',n:'Thứ 4',ex:[{id:'be',n:'Bench press',main:1,sets:4,rest:180},{id:'inc',n:'Incline press 30°',sets:2,lo:6,hi:8,rest:120},lat(2),{id:'tri',n:'Triceps pushdown',sets:2,lo:8,hi:10,rest:90}]},
+{s:'T4',n:'Thứ 4',ex:[{id:'be',n:'Bench press',main:1,sets:4,rest:180},{id:'inc',n:'Incline press 30°',sets:2,lo:6,hi:8,rest:120},lat,{id:'tri',n:'Triceps pushdown',sets:2,lo:8,hi:10,rest:90}]},
 {s:'T5',n:'Thứ 5',ex:[{id:'pu',n:'Weighted pull-up',main:1,sets:4,rest:180},{id:'tbl',n:'T-bar row tựa ngực, nhẹ',sets:2,lo:6,hi:8,rest:120,tip:'Dư 3 rep để giữ sức cho deadlift ngày mai.'},curl,{id:'face',n:'Face pull',sets:2,lo:10,hi:12,up:15,rest:60,tip:'Lên khoảng 15 rep rồi hãy tăng tạ.'}]},
 {s:'T6',n:'Thứ 6',ex:[{id:'dl',n:'Deadlift',main:1,sets:3,rest:180},{id:'psq',n:'Pause squat, dừng 2 giây',from:'sq',sets:3,lo:3,hi:5,rest:120,tip:'Bằng squat thứ 3 trừ 10kg.'},{id:'lcurl',n:'Leg curl',sets:2,lo:6,hi:8,rest:120},{...calf,tip:'Mệt thì bỏ bài này.'}]},
-{s:'T7',n:'Thứ 7',ex:[{id:'pbe',n:'Pause bench, dừng 1 giây',from:'be',sets:3,lo:5,hi:5,rest:150,tip:'Bằng bench thứ 4 trừ 10%.'},{id:'dip',n:'Weighted dips',sets:3,lo:5,hi:8,rest:150,plus:1,def:5},lat(3),{id:'ab',n:'Ab wheel',sets:3,opt:2,lo:6,hi:10,nokg:1,rest:60}]},
+{s:'T7',n:'Thứ 7',ex:[{id:'pbe',n:'Pause bench, dừng 1 giây',from:'be',sets:3,lo:5,hi:5,rest:150,tip:'Bằng bench thứ 4 trừ 10%.'},{id:'dip',n:'Weighted dips',sets:3,lo:5,hi:8,rest:150,plus:1,def:5},lat,{id:'ab',n:'Ab wheel',sets:3,opt:2,lo:6,hi:10,nokg:1,rest:60}]},
 {s:'CN',n:'Chủ nhật',ex:[{id:'bw',n:'Pull-up không tạ',sets:5,opt:4,lo:3,hi:4,nokg:1,total:1,rest:120},{id:'tbh',n:'T-bar row nặng',sets:3,lo:5,hi:7,rest:120},curl]}];
 
 const KEY='lt24',st={log:{},shift:0};
