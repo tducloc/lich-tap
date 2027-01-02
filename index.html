@@ -118,13 +118,16 @@ const bench={id:'be',n:'Bench press',main:1,sets:4,rest:180},incline={id:'inc',n
 const pushdown={id:'tri',n:'Triceps pushdown',sets:2,lo:8,hi:10,rest:90},overhead={...pushdown,id:'ohe',n:'Overhead triceps extension',tip:'Hạ tạ chậm, gồng bụng để không ưỡn lưng.'};
 const squat={id:'sq',n:'Back squat',main:1,sets:4,rest:180},legExt={id:'lext',n:'Leg extension',sets:2,lo:6,hi:8,rest:120};
 const legCurl={id:'lcurl',n:'Leg curl',sets:2,lo:6,hi:8,rest:120},legCurlTue={...legCurl,tip:'Chừa 2 rep, hạ tạ chậm.'};
+const wristCurl={id:'wri',n:'Wrist curl',sets:2,lo:12,hi:15,rest:0,tip:'Lòng bàn tay ngửa. Xong mỗi set thì làm luôn một set reverse wrist curl.'};
+const revWristCurl={id:'rwr',n:'Reverse wrist curl',sets:2,lo:12,hi:15,rest:75,tip:'Lòng bàn tay úp, tạ rất nhẹ. Xong mới nghỉ, rồi quay lại wrist curl.'};
+const sunday=[{id:'bw',n:'Pull-up không tạ',sets:5,opt:4,lo:3,hi:4,nokg:1,total:1,rest:120,at:w=>w<7?{}:{sets:4,opt:3,lo:5,hi:8,tip:'Mỗi set chừa 1-2 rep.'}},{id:'tbh',n:'T-bar row nặng',sets:3,lo:5,hi:7,rest:120},curl,{id:'hammer',n:'Hammer curl',sets:3,lo:8,hi:10,rest:90}];
 const D=[
 {s:'T3',n:'Thứ 3',get ex(){return w<2?[squat,legExt,calf,crunch]:[squat,legCurlTue,legExt,calf,crunch]}},
 {s:'T4',n:'Thứ 4',get ex(){return[bench,incline,lat,w<2?pushdown:overhead]}},
 {s:'T5',n:'Thứ 5',ex:[{id:'pu',n:'Weighted pull-up',main:1,sets:4,rest:180},{id:'tbl',n:'T-bar row tựa ngực, nhẹ',sets:2,lo:6,hi:8,rest:120,tip:'Dư 3 rep để giữ sức cho deadlift ngày mai.'},curl,{id:'face',n:'Face pull',sets:3,at:w=>w<2?{sets:2}:{},lo:10,hi:12,up:15,rest:60,tip:'Lên khoảng 15 rep rồi hãy tăng tạ.'}]},
 {s:'T6',n:'Thứ 6',ex:[{id:'dl',n:'Deadlift',main:1,sets:3,rest:180},{id:'psq',n:'Pause squat, dừng 2 giây',from:'sq',sets:3,opt:2,lo:3,hi:5,rest:120,at:w=>!heavy3('sq',w)?{pct:.85,tip:'Bằng 85% squat thứ 3.'}:{pct:.8,tip:'Bằng 80% squat thứ 3.'}},legCurl,{...calf,tip:'Mệt thì bỏ bài này.'}]},
 {s:'T7',n:'Thứ 7',ex:[{id:'pbe',n:'Pause bench, dừng 1 giây',from:'be',sets:3,lo:5,hi:5,rest:150,at:w=>!heavy3('be',w)?{pct:.9,tip:'Bằng 90% bench thứ 4.'}:{pct:.85,lo:4,hi:4,tip:'Bằng 85% bench thứ 4.'}},{id:'dip',n:'Weighted dips',sets:3,lo:5,hi:8,rest:150,plus:1,def:5},lat,crunch]},
-{s:'CN',n:'Chủ nhật',ex:[{id:'bw',n:'Pull-up không tạ',sets:5,opt:4,lo:3,hi:4,nokg:1,total:1,rest:120,at:w=>w<7?{}:{sets:4,opt:3,lo:5,hi:8,tip:'Mỗi set chừa 1-2 rep.'}},{id:'tbh',n:'T-bar row nặng',sets:3,lo:5,hi:7,rest:120},curl,{id:'hammer',n:'Hammer curl',sets:3,lo:8,hi:10,rest:90}]}];
+{s:'CN',n:'Chủ nhật',get ex(){return w<2?sunday:[...sunday,wristCurl,revWristCurl]}}];
 
 const KEY='lt24',st={log:{},skip:{},shift:0};
 const say=t=>$('stat').textContent=t;
@@ -221,8 +224,9 @@ function hang(kg){const ps=split(kg);let g='',y=ps.length>2?62:74;const s=ps.len
 
 function hero(){const o=info(D[d].ex[0]),pull=o.id==='pu'||o.id==='bw',kg=o.kg??0,n=o.n0===o.must?o.must:o.must+'-'+o.n0;
  $('hero').innerHTML=`<h1>${o.s?.test?'Thử ':''}${o.n}</h1><div class="num big">${pull?(kg?'+'+kg:'Không tạ'):kg}${pull&&!kg?'':'<small> kg</small>'} <small>${n} × ${o.lo===o.hi?o.hi:o.lo+'-'+o.hi}</small></div>`+(pull?hang(kg):barbell(kg))}
+function restText(s){return !s?'không nghỉ':'nghỉ '+(s%60?(s<120?s+' giây':(s/60).toFixed(1)+' phút'):s/60+' phút')}
 function card(x){const o=info(x),e=o.e,S=e?.sets||[],u=o.unit||'rep',rng=o.lo===o.hi?o.hi:o.lo+'-'+o.hi,n=o.n0===o.must?o.must:o.must+'-'+o.n0;
- let h=`<h2>${x===D[d].ex[0]?'Ghi kết quả':o.n}</h2><p class="meta">${n} set × ${rng} ${u}, nghỉ ${o.rest%60?(o.rest<120?o.rest+' giây':(o.rest/60).toFixed(1)+' phút'):o.rest/60+' phút'}</p>`;
+ let h=`<h2>${x===D[d].ex[0]?'Ghi kết quả':o.n}</h2><p class="meta">${n} set × ${rng} ${u}, ${restText(o.rest)}</p>`;
  if(o.s?.why)h+=`<p class="tip">${o.s.why}</p>`;if(o.tip)h+=`<p class="tip">${o.tip}</p>`;
  if(o.last){const L=o.last,v=L.sets.filter(q=>q!=null),up=o.up||o.hi;h+=`<p class="tip">Lần trước: ${L.kg!=null?L.kg+'kg, ':''}${L.sets.map((q,i)=>q==null?null:q+(L.kgs?.[i]!=null?' ('+L.kgs[i]+'kg)':'')).filter(Boolean).join(', ')} ${u}.${!o.nokg&&!light(w)&&v.length>1&&L.sets.every((q,i)=>q==null||q>=up&&!lowered(L,i,o.lastKg))?' <b>Hôm nay tăng một nấc tạ.</b>':''}</p>`}
  if(!o.nokg)h+=`<div class="kg"><label for="kg-${o.id}">${o.id==='pu'||o.plus?'Tạ đeo':'Mức tạ'}</label><input id="kg-${o.id}" data-kg="${o.id}" inputmode="decimal" autocomplete="off" value="${o.kg??''}" placeholder="…"><span>kg</span>${o.goal!=null&&o.kg!==o.goal?`<button data-base="1" data-id="${o.id}">Về ${o.goal}kg</button>`:''}</div>`;
@@ -267,7 +271,7 @@ function edit(id,fn){const x=D[d].ex.find(q=>q.id===id),o=info(x),k=sid(w,d),old
  const e={...old,sets:[...old.sets],kgs:[...old.kgs||[]]};if(o.main)e.r=o.hi;fn(e,o);for(let i=0;i<e.sets.length;i++){e.sets[i]??=null;e.kgs[i]??=null}
  st.log[k]={...st.log[k],[id]:e};P=plan();keep()}
 $('list').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const id=b.dataset.id;
- if(b.dataset.set!=null){const i=+b.dataset.set;if(ent(w,d,id)?.sets[i]==null){edit(id,(e,o)=>{e.sets[i]=o.hi;rest(o.rest)})}const old=sel;sel=id+i;const p=D[d].ex.find(q=>old?.startsWith(q.id)&&/^\d+$/.test(old.slice(q.id.length)));if(p&&p.id!==id)redo(p.id)}
+ if(b.dataset.set!=null){const i=+b.dataset.set;if(ent(w,d,id)?.sets[i]==null){edit(id,(e,o)=>{e.sets[i]=o.hi;if(o.rest){rest(o.rest)}})}const old=sel;sel=id+i;const p=D[d].ex.find(q=>old?.startsWith(q.id)&&/^\d+$/.test(old.slice(q.id.length)));if(p&&p.id!==id)redo(p.id)}
  else if(b.dataset.by){const i=+sel.slice(id.length);edit(id,(e,o)=>{if(b.dataset.by==='x')e.kgs[i]=null;e.sets[i]=b.dataset.by==='x'?null:Math.max(0,e.sets[i]+b.dataset.by*(o.by||1))});if(b.dataset.by==='x')sel=null}
  else if(b.dataset.kgby){const i=+sel.slice(id.length);edit(id,(e,o)=>{const k=Math.max(0,(e.kgs[i]??o.kg)+ +b.dataset.kgby);e.kgs[i]=k===o.kg?null:k})}
  else if(b.dataset.goal){const i=+sel.slice(id.length);edit(id,(e,o)=>{e.sets[i]=o.hi;e.kgs[i]=null})}
