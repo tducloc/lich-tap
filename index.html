@@ -141,10 +141,13 @@ const sid=(w,d)=>'w'+w+'d'+d,ent=(w,d,id)=>st.log[sid(w,d)]?.[id];
 
 const has=(w,d)=>Object.values(st.log[sid(w,d)]||{}).some(e=>e.sets.some(v=>v!=null));
 const past=(w,d)=>dateOf(w,d)<new Date().setHours(0,0,0,0);
-const lowered=(e,i,kg)=>e.kgs?.[i]!=null&&e.kgs[i]<kg;
+const setKg=(e,i,kg)=>e.kgs?.[i]??e.kg??kg,lowered=(e,i,kg)=>setKg(e,i,kg)<kg;
+// Mức thật của buổi: tăng tạ ở mọi set thì tính theo set nhẹ nhất, giảm lẻ từng set thì vẫn giữ mức chung.
+function level(e,n,base){const kg=e.kg??base,ks=e.sets.slice(0,n).flatMap((v,i)=>v==null?[]:[setKg(e,i,kg)]);return kg!=null&&ks.length?Math.max(kg,Math.min(...ks)):kg}
+const mainKg=(l,e,s)=>level(e,s.test?1:NEED[l],s.kg);
 function grade(l,e,s){
  if(!e)return'none';
- const kg=e.kg??s.kg,t=e.r??s.r;
+ const kg=mainKg(l,e,s),t=e.r??s.r;
  if(s.test)return e.sets[0]==null?'none':e.sets[0]>=s.r&&(l==='pu'||kg>=s.kg&&!lowered(e,0,kg))?'pass':'miss';
  const v=e.sets.slice(0,NEED[l]);
  if(v.some((x,i)=>x!=null&&(x<t||lowered(e,i,kg))))return'miss';if(v.length<NEED[l]||v.some(x=>x==null))return'none';
@@ -165,17 +168,19 @@ function nextStep(l,i,a,rir){
  const T=STEP[l],jump=rir>=3&&(l==='be'||l==='pu'),j=T.findIndex((k,x)=>jump?x>i&&k>a:x>=i&&k>=a);
  return j<0?LAST:Math.min(LAST,!jump&&T[j]===a?j+1:j)}
 function advance(l,p,w,s){
- const e=ent(w,DAY[l],l),off=st.skip[sid(w,DAY[l])];let g=off?'none':grade(l,e,s),a=e?.kg??s.kg,rir=e?.rir;
+ const e=ent(w,DAY[l],l),off=st.skip[sid(w,DAY[l])];let g=off?'none':grade(l,e,s),a=e?mainKg(l,e,s):s.kg,rir=e?.rir;
  if(g==='none'){if(off||past(w,DAY[l])){p.last='skip';return'skip'}g='plan';a=s.kg;rir=1}
  if(p.i>LAST)return g;
- const goal=STEP[l][p.i],ok=g==='pass'||g==='plan',lower=k=>k<goal?k:null;
+ let goal=STEP[l][p.i];const ok=g==='pass'||g==='plan',lower=k=>k<goal?k:null;
  if(ok){
   if(s.test||(p.i===LAST&&l==='be'&&a>=goal)){p.i++;p.k=null}
   else if(a<goal)p.k=lower(a+2.5);
   else{p.i=nextStep(l,p.i,a,rir);p.k=null}
   p.miss=null;p.last=g;p.prev=a;return g}
  if(g==='miss'&&p.miss===a){p.k=l==='pu'?Math.max(0,a-2.5):r25(a*.925);p.miss=null;p.last='drop'}
- else{p.k=s.test?null:lower(a);p.miss=g==='miss'?a:null;p.last=g}
+ else{
+  if(g!=='miss'&&a>goal){const j=STEP[l].findIndex(k=>k>=a);p.i=j<0?LAST-1:Math.min(j,LAST-1);goal=STEP[l][p.i]}
+  p.k=s.test?null:lower(a);p.miss=g==='miss'?a:null;p.last=g}
  return g}
 // Mỗi bài có tiến độ riêng: chỉ qua mức tiếp theo khi đạt, nên bỏ buổi hay hụt rep tự kéo dài lịch.
 function plan(){
@@ -195,8 +200,8 @@ function info(x){
  const e=ent(w,d,x.id),o={...x,...x.at?.(w),e};
  o.n0=light(w)?Math.ceil(o.sets/2):o.sets;o.must=light(w)?o.n0:o.opt||o.sets;
  if(x.main){const s=sug(x.id,w);o.s=s;o.lo=o.hi=s.r;o.goal=s.kg;o.kg=e?.kg??o.goal;if(s.test){o.n0=o.must=1}else if(!light(w))o.must=NEED[x.id]}
- else if(x.from){const k=ent(w,DAY[x.from],x.from)?.kg??sug(x.from,w).kg;o.goal=r25(k*o.pct);o.kg=e?.kg??o.goal}
- else if(!x.nokg){o.last=lastOf(x.id);o.kg=e?.kg??o.last?.kg??x.def??null}
+ else if(x.from){const m=ent(w,DAY[x.from],x.from),s=sug(x.from,w),k=m?mainKg(x.from,m,s):s.kg;o.goal=r25(k*o.pct);o.kg=e?.kg??o.goal}
+ else if(!x.nokg){o.last=lastOf(x.id);o.lastKg=o.last?level(o.last,o.last.sets.length,null):null;o.kg=e?.kg??o.lastKg??x.def??null}
  else o.last=lastOf(x.id);
  return o}
 function lastOf(id){for(let i=w,j=d-1;i>0;i--,j=5)for(;j>=0;j--){const e=ent(i,j,id);if(e&&e.sets.some(v=>v!=null))return e}return null}
@@ -217,7 +222,7 @@ function hero(){const o=info(D[d].ex[0]),pull=o.id==='pu'||o.id==='bw',kg=o.kg??
 function card(x){const o=info(x),e=o.e,S=e?.sets||[],u=o.unit||'rep',rng=o.lo===o.hi?o.hi:o.lo+'-'+o.hi,n=o.n0===o.must?o.must:o.must+'-'+o.n0;
  let h=`<h2>${x===D[d].ex[0]?'Ghi kết quả':o.n}</h2><p class="meta">${n} set × ${rng} ${u}, nghỉ ${o.rest%60?(o.rest<120?o.rest+' giây':(o.rest/60).toFixed(1)+' phút'):o.rest/60+' phút'}</p>`;
  if(o.s?.why)h+=`<p class="tip">${o.s.why}</p>`;if(o.tip)h+=`<p class="tip">${o.tip}</p>`;
- if(o.last){const L=o.last,v=L.sets.filter(q=>q!=null),up=o.up||o.hi;h+=`<p class="tip">Lần trước: ${L.kg!=null?L.kg+'kg, ':''}${L.sets.map((q,i)=>q==null?null:q+(L.kgs?.[i]!=null?' ('+L.kgs[i]+'kg)':'')).filter(Boolean).join(', ')} ${u}.${!o.nokg&&!light(w)&&v.length>1&&L.sets.every((q,i)=>q==null||q>=up&&!lowered(L,i,L.kg))?' <b>Hôm nay tăng một nấc tạ.</b>':''}</p>`}
+ if(o.last){const L=o.last,v=L.sets.filter(q=>q!=null),up=o.up||o.hi;h+=`<p class="tip">Lần trước: ${L.kg!=null?L.kg+'kg, ':''}${L.sets.map((q,i)=>q==null?null:q+(L.kgs?.[i]!=null?' ('+L.kgs[i]+'kg)':'')).filter(Boolean).join(', ')} ${u}.${!o.nokg&&!light(w)&&v.length>1&&L.sets.every((q,i)=>q==null||q>=up&&!lowered(L,i,o.lastKg))?' <b>Hôm nay tăng một nấc tạ.</b>':''}</p>`}
  if(!o.nokg)h+=`<div class="kg"><label for="kg-${o.id}">${o.id==='pu'||o.plus?'Tạ đeo':'Mức tạ'}</label><input id="kg-${o.id}" data-kg="${o.id}" inputmode="decimal" autocomplete="off" value="${o.kg??''}" placeholder="…"><span>kg</span>${o.goal!=null&&o.kg!==o.goal?`<button data-base="1" data-id="${o.id}">Về ${o.goal}kg</button>`:''}</div>`;
  h+='<div class="sets">';for(let i=0;i<o.n0;i++){const v=S[i],k=v!=null?e.kgs?.[i]:null;h+=`<button data-set="${i}" data-id="${o.id}" class="${v!=null?'on':''} ${i>=o.must?'opt':''} ${sel===o.id+i?'sel':''}" aria-label="Set ${i+1}: ${v!=null?v+' '+u+(k!=null?', '+k+'kg':''):'chưa tập'}">${v??o.hi}${k!=null?`<small>${k}kg</small>`:''}</button>`}h+='</div>';
  const si=sel?.startsWith(o.id)?+sel.slice(o.id.length):NaN;
@@ -231,7 +236,7 @@ function card(x){const o=info(x),e=o.e,S=e?.sets||[],u=o.unit||'rep',rng=o.lo===
  return h}
 function nextBox(o,g){
  const s=P[w]?.s[o.id],held=g!=='pass';
- if(o.s.test&&!held)return`<p class="next"><b>Đạt mục tiêu ${show(o.id,o.kg)} × ${o.s.r}</b></p>`;
+ if(o.s.test&&!held)return`<p class="next"><b>Đạt mục tiêu ${show(o.id,mainKg(o.id,o.e,o.s))} × ${o.s.r}</b></p>`;
  if(!s)return'';
  return`<p class="next"><b>Tuần sau: ${show(o.id,s.kg)}</b><br>${s.why.replace('Lần trước','Hôm nay')}${held?' '+(P[w].lt?'Sau tuần nhẹ bạn tập lại mức hôm nay. ':'')+endText():''}</p>`}
 function note(){
